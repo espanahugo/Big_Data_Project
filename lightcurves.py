@@ -4,11 +4,12 @@ import argparse
 import json
 import re
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import lightkurve as lk
 import matplotlib
 matplotlib.use("Agg")  # Allow plot generation without a desktop display.
-import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 import numpy as np
 import pandas as pd
 
@@ -22,13 +23,8 @@ def _safe_name(value: str) -> str:
     return re.sub(r"[^A-Za-z0-9_-]+", "_", value).strip("_")[:60]
 
 
-def retrieve_light_curve(target: str, mission: str = "Kepler", segment: int | None = None) -> dict:
-    """Retrieve ONE processed light-curve product, save Parquet and a plot.
-
-    target: stellar host name or catalog identifier, e.g. 'Kepler-10'.
-    mission: 'Kepler' or 'TESS'.
-    segment: Kepler quarter or TESS sector; None selects first available product.
-    """
+def search_light_curves(target: str, mission: str = "Kepler", segment: int | None = None):
+    """Find the pipeline products supported by ExoLab's downloader."""
     target = target.strip()
     if not target:
         raise ValueError("The target star name cannot be empty.")
@@ -36,9 +32,6 @@ def retrieve_light_curve(target: str, mission: str = "Kepler", segment: int | No
         raise ValueError("mission must be 'Kepler' or 'TESS'.")
     if segment is not None and (not isinstance(segment, int) or segment < 0):
         raise ValueError("segment must be a non-negative integer or None.")
-
-    LIGHTCURVE_DIR.mkdir(parents=True, exist_ok=True)
-    FITS_CACHE.mkdir(parents=True, exist_ok=True)
 
     options = {
         "mission": mission,
@@ -51,13 +44,26 @@ def retrieve_light_curve(target: str, mission: str = "Kepler", segment: int | No
     elif segment is not None:
         options["sector"] = segment
 
-    found = lk.search_lightcurve(target, **options)
+    return lk.search_lightcurve(target, **options)
+
+
+def retrieve_light_curve(target: str, mission: str = "Kepler", segment: int | None = None) -> dict:
+    """Retrieve ONE processed light-curve product, save Parquet and a plot.
+
+    target: stellar host name or catalog identifier, e.g. 'Kepler-10'.
+    mission: 'Kepler' or 'TESS'.
+    segment: Kepler quarter or TESS sector; None selects first available product.
+    """
+    target = target.strip()
+    found = search_light_curves(target, mission, segment)
     if len(found) == 0:
         raise ValueError(
             f"No {mission} light curves found for {target!r}"
             + (f" in segment {segment}." if segment is not None else ".")
         )
 
+    LIGHTCURVE_DIR.mkdir(parents=True, exist_ok=True)
+    FITS_CACHE.mkdir(parents=True, exist_ok=True)
     observation_label = str(found[0].table["mission"][0])
     lc = found[0].download(
         download_dir=str(FITS_CACHE),
@@ -96,9 +102,8 @@ def retrieve_light_curve(target: str, mission: str = "Kepler", segment: int | No
     plot_path = LIGHTCURVE_DIR / f"{basename}.png"
     metadata_path = LIGHTCURVE_DIR / f"{basename}.json"
 
-    data.to_parquet(parquet_path, index=False)
-
-    fig, ax = plt.subplots(figsize=(10, 4))
+    fig = Figure(figsize=(10, 4))
+    ax = fig.subplots()
     ax.plot(
         data["time_bjd_tdb"] - data["time_bjd_tdb"].iloc[0],
         data["relative_flux"], ".", markersize=1.8,
@@ -107,8 +112,6 @@ def retrieve_light_curve(target: str, mission: str = "Kepler", segment: int | No
     ax.set_ylabel("Relative stellar flux")
     ax.set_title(f"{target} — {observation_label}")
     fig.tight_layout()
-    fig.savefig(plot_path, dpi=160)
-    plt.close(fig)
 
     summary = {
         "target": target,
@@ -124,8 +127,14 @@ def retrieve_light_curve(target: str, mission: str = "Kepler", segment: int | No
         "plot_file": str(plot_path),
         "metadata_file": str(metadata_path),
     }
-    with open(metadata_path, "w", encoding="utf-8") as fp:
-        json.dump(summary, fp, indent=2)
+    # Prepare the complete artifacts before replacing any cached files.
+    with TemporaryDirectory(prefix=".observation-", dir=LIGHTCURVE_DIR) as temporary:
+        stage = Path(temporary)
+        data.to_parquet(stage / parquet_path.name, index=False)
+        fig.savefig(stage / plot_path.name, dpi=160)
+        (stage / metadata_path.name).write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        for destination in (parquet_path, plot_path, metadata_path):
+            (stage / destination.name).replace(destination)
     return summary
 
 

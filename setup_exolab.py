@@ -18,6 +18,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from ollama_settings import DEFAULT_OLLAMA_HOST, EMBEDDING_MODEL, GEMMA_MODEL, ollama_headers
+
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 CATALOG = DATA / "nasa_planets.csv"
@@ -34,14 +36,16 @@ def check_ollama() -> bool:
     try:
         import requests
         response = requests.get(
-            os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/") + "/api/tags",
+            (os.getenv("OLLAMA_HOST") or DEFAULT_OLLAMA_HOST).rstrip("/") + "/api/tags",
+            headers=ollama_headers(),
+            allow_redirects=False,
             timeout=5,
         )
         response.raise_for_status()
         installed = [str(x.get("name", "")) for x in response.json().get("models", [])]
         print("Ollama is reachable. Installed models:", installed, flush=True)
-        if not any(n.split(":")[0] == "all-minilm" for n in installed):
-            print("Embedding model missing. Run: ollama pull all-minilm")
+        if not any(n.split(":")[0] == EMBEDDING_MODEL for n in installed):
+            print(f"Embedding model missing. Run: ollama pull {EMBEDDING_MODEL}")
             return False
         return True
     except Exception as exc:
@@ -87,8 +91,8 @@ def main():
         print("Kepler-10 download is optional: python setup_exolab.py --with-kepler")
 
     print("\nSetup finished. To use the full agent, also install the LLM:")
-    print("  ollama pull gemma4:e4b-it-q4_K_M")
-    print("  ollama pull all-minilm")
+    print(f"  ollama pull {GEMMA_MODEL}")
+    print(f"  ollama pull {EMBEDDING_MODEL}")
     print("Run: python exolab_agent.py")
     print("Or open: ExoLab_demo.ipynb")
     if not VECTOR.is_dir():
