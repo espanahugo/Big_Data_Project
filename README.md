@@ -98,6 +98,10 @@ The scalability benchmark compares Pandas CSV workflows against persistent-table
 
 `evaluate_three_way.py` evaluates **Gemma only**, **Gemma + retrieved documentation**, and **Gemma + RAG + scientific tools** on the same questions. The system stores numerical scores, raw model responses, source passages and latency metrics under `data/evaluation_three_way/`. Human scientific-answer and retrieved-passage relevance scores must be entered/reviewed manually; rerun `python evaluate_three_way.py --summarize` afterward. The evaluation results depend on the catalog snapshot, models and Chroma documents present when executed; record these details when comparing runs.
 
+## Troubleshooting: DuckDB storage versions
+
+If a Jupyter or agent run reports **"database file with version number 69 ... can only read versions between 64 and 68"**, the database was created using DuckDB 2.x but the active Python environment contains DuckDB 1.x. This repo now requires DuckDB 2.x. Activate the **same environment used as the notebook kernel**, run `python -m pip install -r requirements.txt`, and **restart the Jupyter kernel**. Check with `python -c "import duckdb; print(duckdb.__version__)"`. Do not delete the database merely to silence a version mismatch.
+
 ## Architecture and data provenance
 
 ```text
