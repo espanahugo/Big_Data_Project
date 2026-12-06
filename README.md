@@ -85,7 +85,7 @@ python transit_analysis.py --target Kepler-10 --mission Kepler --segment 2
 python transit_validation.py --target Kepler-10 --mission Kepler --segment 2
 ```
 
-The downloader creates Parquet photometry and metadata in `data/lightcurves/`; BLS and held-out diagnostic plots/JSON are generated in `data/bls_results/` and `data/validation_results/`. These outputs are derived files and are intentionally not committed.
+The downloader creates Parquet photometry and metadata in `data/lightcurves/`; BLS and held-out diagnostic plots/JSON are generated in `data/bls_results/` and `data/validation_results/`. The raw outputs in `data/` are generated and intentionally not committed; selected diagnostic plots are committed under [`results/figures/`](results/figures/).
 
 ## Reproducing the evaluations
 
@@ -97,6 +97,24 @@ python evaluate_three_way.py
 The scalability benchmark compares Pandas CSV workflows against persistent-table DuckDB queries at increasing row counts using **synthetic replications of NASA catalog rows**. This measures a useful single-machine performance difference but is **not** a real million-planet catalog or distributed throughput test. DuckDB database construction time is measured separately from warm query execution.
 
 `evaluate_three_way.py` evaluates **Gemma only**, **Gemma + retrieved documentation**, and **Gemma + RAG + scientific tools** on the same questions. The system stores numerical scores, raw model responses, source passages and latency metrics under `data/evaluation_three_way/`. Human scientific-answer and retrieved-passage relevance scores must be entered/reviewed manually; rerun `python evaluate_three_way.py --summarize` afterward. The evaluation results depend on the catalog snapshot, models and Chroma documents present when executed; record these details when comparing runs.
+
+## Published results and figures
+
+The checked-in [results directory](results/) provides the experimental evidence **without requiring a local Ollama installation**. Raw local data, downloaded observations, and model files remain excluded from Git; these are selected evaluation artifacts and figures from one recorded run.
+
+| Measure | Gemma only | Gemma + RAG | Full ExoLab AI |
+| --- | ---: | ---: | ---: |
+| NASA catalog numeric correctness (15 questions) | 1/15 (6.7%) | 0/15 (0%) | 14/15 (93.3%) |
+| Documentation quality, manually reviewed (5 questions; 0–2 each) | 10/10 | 8/10 | 10/10 |
+| Median latency across 20 questions | 4.776 s | 5.777 s | 5.306 s |
+
+For retrieval, 15 passages were manually scored, averaging **1.467/2** relevance. The expected reference URL was among the first three retrieved sources on 3 of 5 documentation questions. This URL-match proxy does **not** establish semantic relevance or claim-level citation support. These are small, project-specific test suites, not general model benchmarks.
+
+**Reviewable files:** [Full metrics](results/evaluation/metrics.json), [numeric question-level scores](results/evaluation/numeric_scores.csv), [scientific answer reviews](results/evaluation/scientific_review.csv), [retrieval relevance reviews](results/evaluation/rag_retrieval_review.csv), [questions and references](results/evaluation/questions_and_references.json), [raw model responses](results/evaluation/responses.jsonl), and [scalability benchmark data](results/benchmark/results.csv).
+
+**Figures:** [numeric accuracy](results/figures/evaluation/numeric_accuracy.png), [response latency](results/figures/evaluation/latency.png), [Pandas vs DuckDB performance](results/figures/benchmark/performance.png), [peak memory](results/figures/benchmark/memory.png), [Kepler-10 BLS](results/figures/bls/Kepler-10_Kepler_Kepler_Quarter_02_bls.png), [Kepler-10 held-out validation](results/figures/validation/Kepler-10_Kepler_Kepler_Quarter_02_heldout_validation.png), and [candidate characterization plots](results/figures/candidates/).
+
+The synthetic experiments include transit-positive and noise-only controls. None of the candidate plots should be interpreted as observational confirmation of a new planet.
 
 ## Troubleshooting: DuckDB storage versions
 
