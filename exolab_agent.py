@@ -19,6 +19,7 @@ from database import (
 )
 
 from lightcurves import retrieve_light_curve
+from ollama_settings import EMBEDDING_MODEL, GEMMA_MODEL
 from transit_analysis import analyze_transits
 
 from transit_validation import (
@@ -55,7 +56,8 @@ if not VECTOR_DB.is_dir():
 # ==========================================
 
 embeddings = OllamaEmbeddings(
-    model="all-minilm",
+    model=EMBEDDING_MODEL,
+    client_kwargs={"timeout": 180},
 )
 
 vector_db = Chroma(
@@ -217,10 +219,10 @@ def rank_planets_by_density(
 
 # TOOL 5: SEARCH SCIENTIFIC DOCUMENTATION
 
-@tool
+@tool(response_format="content_and_artifact")
 def search_nasa_documentation(
     query: str,
-) -> str:
+) -> tuple[str, list[str]]:
     """Search indexed scientific documentation
     for explanations of exoplanets, planetary
     properties, and detection methods.
@@ -236,23 +238,26 @@ def search_nasa_documentation(
 
     if not results:
         return (
-            "No relevant scientific documentation found."
+            "No relevant scientific documentation found.",
+            [],
         )
 
     passages = []
+    urls = []
 
     for i, doc in enumerate(
         results,
         start=1,
     ):
+        url = doc.metadata.get("source", "unknown")
+        urls.append(url)
         passages.append(
             f"[Source {i}]\n"
-            f"URL: "
-            f"{doc.metadata.get('source', 'unknown')}\n"
+            f"URL: {url}\n"
             f"Text: {doc.page_content}"
         )
 
-    return "\n\n".join(passages)
+    return "\n\n".join(passages), urls
 
 
 # TOOL 6: DOWNLOAD NASA LIGHT CURVES
@@ -491,11 +496,16 @@ def characterize_unknown_light_curve(
 # STEP 5: CONNECT TO LOCAL GEMMA
 # ==========================================
 
-llm = ChatOllama(
-    model="gemma4:e4b-it-q4_K_M",
-    temperature=0,
-    num_ctx=4096,
-)
+def _gemma(**options):
+    return ChatOllama(
+        model=GEMMA_MODEL,
+        temperature=0,
+        num_ctx=4096,
+        **options,
+    )
+
+
+llm = _gemma()
 
 
 # ==========================================
@@ -514,63 +524,93 @@ tools = [
     characterize_unknown_light_curve,
 ]
 
-agent = create_agent(
-    model=llm,
-    tools=tools,
-    system_prompt=(
-        "You are ExoLab AI, a scientific research "
-        "assistant specialized in exoplanets. "
+SYSTEM_PROMPT = (
+    "You are ExoLab AI, a scientific research "
+    "assistant specialized in exoplanets. "
 
-        "You have access to NASA catalog tools, "
-        "scientific documentation through RAG, "
-        "and tools for analyzing user-provided "
-        "telescope observations. "
+    "{observation_instructions}"
 
-        "When a user asks to analyze a local CSV, "
-        "Parquet, or FITS light curve, use "
-        "characterize_unknown_light_curve. "
-        "This works even if the star or planet "
-        "does not exist in the NASA catalog. "
+    "Treat detected transit signals as "
+    "planetary candidates, not confirmed planets. "
 
-        "Never assume that a user-provided "
-        "observation must refer to a known planet. "
+    "Never interpret BLS signal-to-noise ratio "
+    "as a probability that a planet exists. "
 
-        "Do not ask users to choose normalization, "
-        "flattening, or detrending. "
-        "The characterization tool automatically "
-        "selects preprocessing. "
+    "Do not invent planetary mass, "
+    "false-positive probability, or confirmation. "
 
-        "Treat detected transit signals as "
-        "planetary candidates, not confirmed planets. "
+    "Use catalog tools for actual measurements "
+    "and structured numerical analysis. "
 
-        "Never interpret BLS signal-to-noise ratio "
-        "as a probability that a planet exists. "
+    "Use search_nasa_documentation for "
+    "scientific explanations. "
 
-        "Do not invent planetary mass, "
-        "false-positive probability, or confirmation. "
+    "Cite retrieved documentation URLs. "
 
-        "Use catalog tools for actual measurements "
-        "and structured numerical analysis. "
+    "Use multiple tools when necessary. "
 
-        "Use search_nasa_documentation for "
-        "scientific explanations. "
+    "Never invent scientific measurements "
+    "or missing values. "
 
-        "Cite retrieved documentation URLs. "
+    "Clearly distinguish measured values, "
+    "calculated estimates, and assumptions. "
 
-        "Use multiple tools when necessary. "
+    "Warn when density values may be unreliable. "
 
-        "Never invent scientific measurements "
-        "or missing values. "
-
-        "Clearly distinguish measured values, "
-        "calculated estimates, and assumptions. "
-
-        "Warn when density values may be unreliable. "
-
-        "The local NASA catalog may not contain "
-        "the latest measurements."
-    ),
+    "The local NASA catalog may not contain "
+    "the latest measurements."
 )
+
+LOCAL_OBSERVATION_INSTRUCTIONS = (
+    "You have access to NASA catalog tools, "
+    "scientific documentation through RAG, "
+    "and tools for analyzing user-provided "
+    "telescope observations. "
+
+    "When a user asks to analyze a local CSV, "
+    "Parquet, or FITS light curve, use "
+    "characterize_unknown_light_curve. "
+    "This works even if the star or planet "
+    "does not exist in the NASA catalog. "
+
+    "Never assume that a user-provided "
+    "observation must refer to a known planet. "
+
+    "Do not ask users to choose normalization, "
+    "flattening, or detrending. "
+    "The characterization tool automatically "
+    "selects preprocessing. "
+)
+
+WEB_OBSERVATION_INSTRUCTIONS = (
+    "You have access to NASA catalog tools, scientific documentation through RAG, "
+    "and tools for analyzing NASA observations. "
+    "Direct users who want to analyze their own light curves to the Transit Laboratory. "
+    "Use markdown, explicit scientific units, and LaTeX with $ or $$ delimiters. "
+    "Only cite URLs returned by the scientific-document retrieval tool. "
+)
+
+
+def create_research_agent(*, web=False, middleware=()):
+    """Use the CLI research tools or the version for web visitors."""
+    selected_tools = tools
+    model = llm
+    instructions = LOCAL_OBSERVATION_INSTRUCTIONS
+    if web:
+        # A browser prompt may not authorize access to a file on the server.
+        selected_tools = [entry for entry in tools if entry is not characterize_unknown_light_curve]
+        model = _gemma(client_kwargs={"timeout": 180})
+        instructions = WEB_OBSERVATION_INSTRUCTIONS
+
+    return create_agent(
+        model=model,
+        tools=selected_tools,
+        middleware=middleware,
+        system_prompt=SYSTEM_PROMPT.format(observation_instructions=instructions),
+    )
+
+
+agent = create_research_agent()
 
 
 # ==========================================

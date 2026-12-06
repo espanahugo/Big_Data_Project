@@ -9,6 +9,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_ollama import OllamaEmbeddings
 from langchain_chroma import Chroma
 
+from ollama_settings import EMBEDDING_MODEL
 
 # STEP 1: Define the project directories
 
@@ -101,7 +102,7 @@ print("Total text chunks:", len(chunks))
 # STEP 5: Initialize the embedding model
 
 embeddings = OllamaEmbeddings(
-    model="all-minilm"
+    model=EMBEDDING_MODEL
 )
 
 

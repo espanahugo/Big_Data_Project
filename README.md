@@ -9,6 +9,29 @@ The software can answer natural-language questions about confirmed catalog plane
 
 > **Reviewers:** You can inspect the code and saved notebook outputs on GitHub without running a local model. To **execute** the scientific and agent demonstrations, follow the installation instructions below. The interactive notebook is a research/demo interface, not a publicly hosted service.
 
+## Run the web app (Windows / Conda)
+
+In PowerShell or Anaconda Prompt, open the repository root and activate your Python 3.11 `exolab` environment.
+
+```powershell
+conda activate exolab
+python -m pip install -r requirements-web.txt
+python setup_exolab.py --skip-rag
+python -m streamlit run app.py
+```
+
+Open `http://localhost:8501`. The setup command creates the local NASA catalog if it is missing. For an offline first look, you can start Streamlit before running setup and open **Research Results** or analyze a bundled synthetic light curve in **Transit Laboratory**.
+
+To enable **AI Research Assistant**, start Ollama, then run these commands from the repository root. Once setup completes, open or refresh the Assistant page.
+
+```powershell
+ollama pull all-minilm
+ollama pull gemma4:e4b-it-q4_K_M
+python setup_exolab.py
+```
+
+See the [deployment and operation guide](docs/web-app.md) for private-repository hosting and separate Ollama setup. The [verification report](docs/web-verification.md) records the tests, live-data checks, and screenshots.
+
 ## Quick start (Windows / Conda)
 
 Requirements: Python 3.11, internet access for initial NASA/RAG downloads, and [Ollama](https://ollama.com/) for the retrieval embeddings and local Gemma agent. The model requires sufficient local RAM/compute. Other platforms can use their equivalent terminal commands.

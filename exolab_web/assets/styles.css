@@ -1,0 +1,56 @@
+:root {
+    --exo-text: #e8eefb;
+    --exo-muted: #a7b6cf;
+    --exo-accent: #a0bbff;
+    --exo-line: #283953;
+    --exo-panel: #111b2e;
+}
+.stApp { color-scheme: dark; }
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stMainBlockContainer"] {
+    max-width: 1330px;
+    padding-top: 3.1rem;
+    padding-bottom: 4rem;
+    padding-inline: clamp(1.05rem, 3.4vw, 3.6rem);
+}
+[data-testid="stSidebar"] { background: #0e1728; border-right: 1px solid #22314a; }
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding-top: 2rem; }
+.exo-brand { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.65rem; font-size: 1.2rem; font-weight: 720; letter-spacing: -.025em; }
+.exo-brand small { display: block; color: var(--exo-muted); font-weight: 450; font-size: .73rem; letter-spacing: 0; }
+.exo-brand-mark { display: grid; place-items: center; flex: 0 0 2.45rem; height: 2.45rem; border: 1px solid #405685; border-radius: .75rem; background: #1b2949; color: #b7caff; font-size: 1.4rem; }
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] { gap: .27rem; }
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label {
+    display: flex; padding: .5rem .6rem; border: 1px solid transparent; border-radius: .55rem; margin: 0;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label:hover { background: #16233a; }
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) { background: #1a2a46; border-color: #3a527a; }
+[data-testid="stSidebar"] [data-testid="stRadio"] [data-testid="stWidgetLabel"] p,
+.exo-eyebrow { color: var(--exo-accent); font-size: .73rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.exo-page-intro { margin: .25rem 0 1.1rem; padding-bottom: 1.3rem; border-bottom: 1px solid var(--exo-line); }
+.exo-page-intro h1, .exo-hero h1 { margin: .35rem 0 .45rem; padding: 0; font-size: clamp(2.15rem, 4.1vw, 3.65rem); line-height: 1.06; letter-spacing: -.054em; }
+.exo-page-intro p, .exo-hero p { color: #b7c6de; font-size: 1.03rem; max-width: 44rem; margin: .65rem 0 0; }
+.exo-hero { position: relative; isolation: isolate; overflow: hidden; min-height: 19.2rem; display: flex; align-items: center; padding: clamp(1.35rem, 4vw, 3.75rem); border: 1px solid #304463; border-radius: 1.15rem; background-color: #101c33; }
+.exo-hero:has(img)::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #0d1729 0%, rgba(13,23,41,.93) 32%, rgba(13,23,41,.15) 74%); }
+.exo-hero img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 76% 50%; }
+.exo-hero h1 { font-size: clamp(2.7rem, 6vw, 5.25rem); color: #f0f4ff; }
+.exo-hero p { max-width: 34rem; }
+.stMain [data-testid="stMetric"] { background: var(--exo-panel); border: 1px solid var(--exo-line); border-radius: .8rem; padding: .9rem 1rem; min-width: 0; }
+.stMain [data-testid="stMetricLabel"] { color: #b9c9e2; }
+.stMain [data-testid="stMetricValue"] { font-size: clamp(1.3rem, 2.65vw, 2.15rem); font-variant-numeric: tabular-nums; color: #eff4ff; }
+.stMain [data-testid="stVerticalBlockBorderWrapper"] > div { border-color: var(--exo-line); }
+.stMain [data-testid="stChatMessage"] { border: 1px solid var(--exo-line); border-radius: .8rem; }
+.stMain [data-testid="stCaptionContainer"] p { color: var(--exo-muted); }
+.stMain [data-testid="stHeadingWithActionElements"] h2 { font-size: 1.55rem; letter-spacing: -.025em; }
+.stMain [data-testid="stHeadingWithActionElements"] h3 { font-size: 1.15rem; letter-spacing: -.015em; }
+.stMain [data-testid="stButton"] button { min-height: 2.52rem; border-radius: .6rem; }
+.stMain [data-testid="stButton"] button:focus-visible { outline: 2px solid #b5caff; outline-offset: 3px; }
+@media (max-width: 620px) {
+    [data-testid="stMainBlockContainer"] { padding-top: 3.5rem; }
+    .exo-hero { min-height: 16.25rem; }
+    .exo-hero:has(img)::after { background: linear-gradient(90deg, rgba(13,23,41,.96), rgba(13,23,41,.63)); }
+    .exo-page-intro p, .exo-hero p { font-size: .94rem; }
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label { width: 100%; }
+.stMain button[data-testid^="stBaseButton-primary"] { color: #0b1427; font-weight: 650; }
+.stMain button[data-testid^="stBaseButton-primary"] p { color: inherit; }
+.stMain [data-testid="stCaptionContainer"] { opacity: 1; }

@@ -56,7 +56,7 @@ def _within(path: Path, folder: Path) -> bool:
     return path == folder or folder in path.parents
 
 
-def resolve_light_curve(file_name: str) -> Path:
+def resolve_light_curve(file_name: str, *, observation_dir: Path | None = None) -> Path:
     """Restrict file access to designated observation directories."""
 
     entry = Path(file_name)
@@ -66,10 +66,10 @@ def resolve_light_curve(file_name: str) -> Path:
             "Supply a CSV, Parquet, or FITS filename."
         )
 
-    roots = [
-        CUSTOM.resolve(),
-        NASA.resolve(),
-    ]
+    roots = (
+        [observation_dir.resolve()] if observation_dir is not None
+        else [CUSTOM.resolve(), NASA.resolve()]
+    )
 
     if entry.is_absolute():
         options = [entry.resolve()]
@@ -123,13 +123,19 @@ def resolve_light_curve(file_name: str) -> Path:
 # STEP 2: LOAD MEASUREMENTS
 # ==========================================
 
-def _read_table(path: Path) -> pd.DataFrame:
+def _read_table(path: Path, max_measurements: int | None = None) -> pd.DataFrame:
     """Read a supported light-curve file."""
 
     if path.suffix.lower() == ".csv":
-        return pd.read_csv(path)
+        rows = None if max_measurements is None else max_measurements + 1
+        return pd.read_csv(path, nrows=rows)
 
     if path.suffix.lower() == ".parquet":
+        if max_measurements is not None:
+            from pyarrow.parquet import read_metadata
+
+            if read_metadata(path).num_rows > max_measurements:
+                raise ValueError(f"Input exceeds {max_measurements:,} measurements.")
         return pd.read_parquet(path)
 
     import lightkurve as lk
@@ -168,11 +174,16 @@ def _read_table(path: Path) -> pd.DataFrame:
 def load_measurements(
     file_name: str,
     time_unit: str = "days",
+    *,
+    observation_dir: Path | None = None,
+    max_measurements: int | None = None,
 ) -> tuple[Path, np.ndarray, np.ndarray, np.ndarray]:
     """Load time, normalized flux, and normalized uncertainties."""
 
-    path = resolve_light_curve(file_name)
-    df = _read_table(path)
+    path = resolve_light_curve(file_name, observation_dir=observation_dir)
+    df = _read_table(path, max_measurements)
+    if max_measurements is not None and len(df) > max_measurements:
+        raise ValueError(f"Input exceeds {max_measurements:,} measurements.")
 
     cols = {
         str(c).strip().lower(): c
@@ -715,6 +726,12 @@ def characterize_candidate(
     max_period_days: float = 20.0,
     time_unit: str = "days",
     detrend: str = "auto",
+    *,
+    observation_dir: Path | None = None,
+    output_dir: Path | None = None,
+    include_plot_data: bool = False,
+    max_measurements: int | None = None,
+    max_trial_periods: int | None = None,
 ) -> dict:
     """Search for periodic transit-like signals in a light curve."""
 
@@ -725,6 +742,8 @@ def characterize_candidate(
         load_measurements(
             file_name,
             time_unit,
+            observation_dir=observation_dir,
+            max_measurements=max_measurements,
         )
     )
 
@@ -778,17 +797,18 @@ def characterize_candidate(
                     f"{name} must be a positive finite number."
                 )
 
-    RESULTS.mkdir(
+    result_dir = RESULTS if output_dir is None else output_dir
+    result_dir.mkdir(
         parents=True,
         exist_ok=True,
     )
 
     result_plot = (
-        RESULTS / f"{path.stem}_characterization.png"
+        result_dir / f"{path.stem}_characterization.png"
     )
 
     result_json = (
-        RESULTS / f"{path.stem}_characterization.json"
+        result_dir / f"{path.stem}_characterization.json"
     )
 
     summary = {
@@ -853,6 +873,19 @@ def characterize_candidate(
             longest_duration,
             10,
         )
+
+        if max_trial_periods is not None:
+            # Match the spacing used by Astropy autopower with the current
+            # minimum duration and frequency factor.
+            frequency_step = 8.0 * shortest_duration / baseline**2
+            trial_count = 1 + round(
+                (1 / min_period_days - 1 / fit_max) / frequency_step
+            )
+            if trial_count > max_trial_periods:
+                raise ValueError(
+                    "This time span and period range require too many trial periods. "
+                    "Narrow the search bounds or use a shorter set of observations."
+                )
 
         use_errors = bool(
             np.all(
@@ -1222,6 +1255,22 @@ def characterize_candidate(
         encoding="utf-8",
     )
 
+    if include_plot_data:
+        summary["plot_data"] = {
+            "time": t,
+            "flux": y,
+            "raw_time": time_raw,
+            "raw_flux": flux_raw,
+        }
+        if candidate is not None:
+            period, epoch, duration, _, _ = candidate
+            summary["plot_data"].update({
+                "periods": np.asarray(periodogram.period, dtype=float),
+                "power": np.asarray(periodogram.power, dtype=float),
+                "period": period,
+                "epoch": epoch,
+                "duration": duration,
+            })
     return summary
 
 

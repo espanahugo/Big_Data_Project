@@ -59,6 +59,8 @@ def _find_observation(target: str, mission: str, segment: int | None) -> tuple[P
             metadata = json.loads(metadata_file.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
+        if not isinstance(metadata, dict):
+            continue
         if str(metadata.get("target", "")).casefold() != target.casefold():
             continue
         if str(metadata.get("mission", "")).casefold() != mission.casefold():
@@ -70,8 +72,13 @@ def _find_observation(target: str, mission: str, segment: int | None) -> tuple[P
         if segment is not None and recorded_segment != segment:
             continue
 
-        parquet = Path(str(metadata.get("parquet_file", "")))
-        if parquet.is_file():
+        # A paired Parquet file also works when the cache was moved from
+        # another machine and the absolute path in its metadata is stale.
+        parquet = metadata_file.with_suffix(".parquet")
+        if not parquet.is_file():
+            parquet = Path(str(metadata.get("parquet_file", "")))
+        parquet = parquet.resolve()
+        if parquet.is_relative_to(LIGHTCURVE_DIR.resolve()) and parquet.is_file():
             matches.append((parquet, metadata))
 
     if not matches:
@@ -95,10 +102,13 @@ def analyze_transits(
     segment: str | int | None = None,
     min_period_days: float = 0.4,
     max_period_days: float = 20.0,
+    *,
+    include_plot_data: bool = False,
 ) -> dict:
     """Run BLS on a previously downloaded, locally saved light curve.
 
-    Returns a compact JSON-ready summary; raw photometry never enters the LLM.
+    Returns a compact JSON-ready summary by default. Plot data can be included
+    in the in-memory result for interactive presentation.
     """
     target = target.strip()
     if not target:
@@ -267,6 +277,18 @@ def analyze_transits(
         "interpretation": "Periodicity candidate only; not confirmation of an exoplanet. Validate aliases, systematics, significance and consistency with additional observations.",
     }
     result_file.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    if include_plot_data:
+        summary["plot_data"] = {
+            "time": fit_time,
+            "flux": fit_flux,
+            "raw_time": time,
+            "raw_flux": flux,
+            "periods": np.asarray(periodogram.period, dtype=float),
+            "power": scores,
+            "period": period,
+            "epoch": epoch,
+            "duration": duration,
+        }
     return summary
 
 
