@@ -218,3 +218,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+data/*.duckdb
+data/*.duckdb.wal
+data/lightcurves/
+data/mast_cache/
+data/bls_results/
+data/validation_results/
+data/benchmarks/
+data/user_observations/
+data/candidate_results/
+
+# Generated datasets and databases
+data/
+chroma_db/
+documents/
+
+# Local VS Code settings
+.vscode/
