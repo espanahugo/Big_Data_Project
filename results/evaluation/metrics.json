@@ -1,0 +1,93 @@
+{
+  "questions": {
+    "total": 20,
+    "numeric": 15,
+    "documentation": 5
+  },
+  "dataset": "The same local DuckDB snapshot for all configurations. Ground truth NOT shown to the models.",
+  "rag_only": "Chroma similarity_search(k=3) with scientific passages; no DuckDB or scientific tools.",
+  "numeric_tolerance": "abs(error) <= max(0.005, 0.01 * abs(expected))",
+  "numeric": {
+    "baseline": {
+      "completed": 15,
+      "correct": 1,
+      "accuracy": 0.0667,
+      "answered_numeric": 1,
+      "answer_rate": 0.0667
+    },
+    "rag_only": {
+      "completed": 15,
+      "correct": 0,
+      "accuracy": 0.0,
+      "answered_numeric": 0,
+      "answer_rate": 0.0
+    },
+    "agent": {
+      "completed": 15,
+      "correct": 14,
+      "accuracy": 0.9333,
+      "answered_numeric": 15,
+      "answer_rate": 1.0
+    }
+  },
+  "latency_seconds": {
+    "baseline": {
+      "completed": 20,
+      "median": 4.776,
+      "mean": 7.033
+    },
+    "rag_only": {
+      "completed": 20,
+      "median": 5.777,
+      "mean": 6.521
+    },
+    "agent": {
+      "completed": 20,
+      "median": 5.306,
+      "mean": 6.543
+    }
+  },
+  "tool_usage": {
+    "agent_calls_completed": 20,
+    "with_any_tool_call": 20,
+    "expected_tool_called": 20
+  },
+  "documentation_review": {
+    "baseline": {
+      "reviewed": 5,
+      "mean_score_0_to_2": 2
+    },
+    "rag_only": {
+      "reviewed": 5,
+      "mean_score_0_to_2": 1.6
+    },
+    "agent": {
+      "reviewed": 5,
+      "mean_score_0_to_2": 2
+    }
+  },
+  "rag_retrieval": {
+    "questions_with_retrieval": 5,
+    "reference_url_in_top3": 3,
+    "note": "Exact reference URL match is a limited diagnostic, not semantic relevance.",
+    "human_scored_passages": 15,
+    "mean_passage_relevance_0_to_2": 1.467
+  },
+  "source_url_provenance": {
+    "baseline": {
+      "cited_url_count": 0,
+      "urls_present_in_retrieved_passages": 0,
+      "note": "URL presence is NOT evidence that the quoted scientific claim is supported."
+    },
+    "rag_only": {
+      "cited_url_count": 7,
+      "urls_present_in_retrieved_passages": 7,
+      "note": "URL presence is NOT evidence that the quoted scientific claim is supported."
+    },
+    "agent": {
+      "cited_url_count": 6,
+      "urls_present_in_retrieved_passages": 6,
+      "note": "URL presence is NOT evidence that the quoted scientific claim is supported."
+    }
+  }
+}

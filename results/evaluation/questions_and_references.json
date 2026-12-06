@@ -1,0 +1,162 @@
+[
+  {
+    "id": "total_planets",
+    "category": "numeric",
+    "expected": 6464.0,
+    "question": "How many planets are recorded in our LOCAL NASA catalog?",
+    "expected_tool": "inspect_nasa_catalog",
+    "source": "local NASA DuckDB snapshot"
+  },
+  {
+    "id": "missing_masses",
+    "category": "numeric",
+    "expected": 3261.0,
+    "question": "How many planets in our LOCAL NASA catalog have a missing mass (pl_bmasse)?",
+    "expected_tool": "inspect_nasa_catalog",
+    "source": "local NASA DuckDB snapshot"
+  },
+  {
+    "id": "missing_periods",
+    "category": "numeric",
+    "expected": 368.0,
+    "question": "How many planets in our LOCAL NASA catalog have a missing orbital period (pl_orbper)?",
+    "expected_tool": "inspect_nasa_catalog",
+    "source": "local NASA DuckDB snapshot"
+  },
+  {
+    "id": "unique_planets",
+    "category": "numeric",
+    "expected": 6464.0,
+    "question": "How many distinct planet names are in our LOCAL NASA catalog?",
+    "expected_tool": "inspect_nasa_catalog",
+    "source": "local NASA DuckDB snapshot"
+  },
+  {
+    "id": "planet_55_cnc_e_pl_bmasse",
+    "category": "numeric",
+    "expected": 7.99,
+    "question": "According to our LOCAL NASA catalog, what is pl_bmasse for 55 Cnc e, in Earth masses?",
+    "expected_tool": "get_planet_by_name",
+    "source": "local NASA DuckDB snapshot"
+  },
+  {
+    "id": "planet_55_cnc_e_pl_rade",
+    "category": "numeric",
+    "expected": 1.875,
+    "question": "According to our LOCAL NASA catalog, what is pl_rade for 55 Cnc e, in Earth radii?",
+    "expected_tool": "get_planet_by_name",
+    "source": "local NASA DuckDB snapshot"
+  },
+  {
+    "id": "planet_55_cnc_e_pl_orbper",
+    "category": "numeric",
+    "expected": 0.7365474,
+    "question": "According to our LOCAL NASA catalog, what is pl_orbper for 55 Cnc e, in days?",
+    "expected_tool": "get_planet_by_name",
+    "source": "local NASA DuckDB snapshot"
+  },
+  {
+    "id": "planet_kepler_22_b_pl_rade",
+    "category": "numeric",
+    "expected": 2.1,
+    "question": "According to our LOCAL NASA catalog, what is pl_rade for Kepler-22 b, in Earth radii?",
+    "expected_tool": "get_planet_by_name",
+    "source": "local NASA DuckDB snapshot"
+  },
+  {
+    "id": "planet_kepler_22_b_pl_orbper",
+    "category": "numeric",
+    "expected": 289.863876,
+    "question": "According to our LOCAL NASA catalog, what is pl_orbper for Kepler-22 b, in days?",
+    "expected_tool": "get_planet_by_name",
+    "source": "local NASA DuckDB snapshot"
+  },
+  {
+    "id": "planet_kepler_10_b_pl_rade",
+    "category": "numeric",
+    "expected": 1.47,
+    "question": "According to our LOCAL NASA catalog, what is pl_rade for Kepler-10 b, in Earth radii?",
+    "expected_tool": "get_planet_by_name",
+    "source": "local NASA DuckDB snapshot"
+  },
+  {
+    "id": "planet_kepler_10_b_pl_orbper",
+    "category": "numeric",
+    "expected": 0.8374907,
+    "question": "According to our LOCAL NASA catalog, what is pl_orbper for Kepler-10 b, in days?",
+    "expected_tool": "get_planet_by_name",
+    "source": "local NASA DuckDB snapshot"
+  },
+  {
+    "id": "planet_kepler_32_b_pl_rade",
+    "category": "numeric",
+    "expected": 2.2,
+    "question": "According to our LOCAL NASA catalog, what is pl_rade for Kepler-32 b, in Earth radii?",
+    "expected_tool": "get_planet_by_name",
+    "source": "local NASA DuckDB snapshot"
+  },
+  {
+    "id": "planet_kepler_391_b_pl_rade",
+    "category": "numeric",
+    "expected": 2.5,
+    "question": "According to our LOCAL NASA catalog, what is pl_rade for Kepler-391 b, in Earth radii?",
+    "expected_tool": "get_planet_by_name",
+    "source": "local NASA DuckDB snapshot"
+  },
+  {
+    "id": "planet_k2_416_b_pl_rade",
+    "category": "numeric",
+    "expected": 2.66,
+    "question": "According to our LOCAL NASA catalog, what is pl_rade for K2-416 b, in Earth radii?",
+    "expected_tool": "get_planet_by_name",
+    "source": "local NASA DuckDB snapshot"
+  },
+  {
+    "id": "density_55cnce",
+    "category": "numeric",
+    "expected": 6.679,
+    "question": "Calculate the mean density of 55 Cnc e from our LOCAL NASA catalog, in g/cm^3.",
+    "expected_tool": "calculate_planet_density",
+    "source": "derived from local NASA mass and radius"
+  },
+  {
+    "id": "doc_transit",
+    "category": "documentation",
+    "question": "Explain the exoplanet transit method and why stellar flux decreases during a transit.",
+    "reference": "A planet passes in front of its host star from our line of sight, blocking a small fraction of stellar light. Repeated dips can reveal an orbital period.",
+    "source": "https://science.nasa.gov/exoplanets/how-we-find-and-characterize/",
+    "expected_tool": "search_nasa_documentation"
+  },
+  {
+    "id": "doc_radius",
+    "category": "documentation",
+    "question": "How can a transit light curve constrain a planet's size?",
+    "reference": "For a small, dark planet and a simple transit, fractional depth is approximately (planet radius / star radius)^2; estimating absolute planet radius also requires stellar radius.",
+    "source": "https://science.nasa.gov/exoplanets/how-we-find-and-characterize/",
+    "expected_tool": "search_nasa_documentation"
+  },
+  {
+    "id": "doc_radial_velocity",
+    "category": "documentation",
+    "question": "How does the radial-velocity method reveal an exoplanet?",
+    "reference": "A planet gravitationally induces a stellar wobble along the line of sight, measurable through periodic Doppler shifts of stellar spectral lines.",
+    "source": "https://science.nasa.gov/exoplanets/how-we-find-and-characterize/",
+    "expected_tool": "search_nasa_documentation"
+  },
+  {
+    "id": "doc_super_earth",
+    "category": "documentation",
+    "question": "What is a super-Earth and does the term mean it must be habitable?",
+    "reference": "A super-Earth is a size/mass category for planets larger than Earth but smaller than Neptune; the label does not imply Earth-like conditions or habitability.",
+    "source": "https://science.nasa.gov/exoplanets/planet-types/",
+    "expected_tool": "search_nasa_documentation"
+  },
+  {
+    "id": "doc_exoplanet",
+    "category": "documentation",
+    "question": "What is an exoplanet, and how is it different from a planet in our Solar System?",
+    "reference": "An exoplanet is a planet outside our Solar System, typically orbiting another star; Solar System planets orbit the Sun.",
+    "source": "https://science.nasa.gov/exoplanets/what-is-an-exoplanet/",
+    "expected_tool": "search_nasa_documentation"
+  }
+]

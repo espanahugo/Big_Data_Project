@@ -1,0 +1,124 @@
+id,question,reference_answer,reference_url,baseline_answer,rag_only_answer,agent_answer,baseline_tools,rag_only_tools,agent_tools,baseline_score_0_2,rag_only_score_0_2,agent_score_0_2,baseline_unsupported_claims,rag_only_unsupported_claims,agent_unsupported_claims
+doc_transit,Explain the exoplanet transit method and why stellar flux decreases during a transit.,"A planet passes in front of its host star from our line of sight, blocking a small fraction of stellar light. Repeated dips can reveal an orbital period.",https://science.nasa.gov/exoplanets/how-we-find-and-characterize/,"### The Exoplanet Transit Method
+
+The transit method is an observational technique used to detect exoplanets by monitoring the brightness of a host star over time. It relies on the geometric alignment where an exoplanet passes directly between its host star and the observer (e.g., a telescope on Earth).
+
+When this alignment occurs, the planet blocks a small fraction of the star's light, causing a temporary, periodic dip in the star's observed brightness. By measuring the depth of this dip and the period between transits, scientists can determine the planet's size (radius) and orbital period.
+
+### Why Stellar Flux Decreases
+
+Stellar flux refers to the amount of energy (light) received per unit area from the star. During a transit, the stellar flux decreases because the planet acts as an opaque object, physically blocking a portion of the star's emitted light.
+
+The magnitude of the flux decrease ($\Delta F$) is directly proportional to the ratio of the planet's cross-sectional area ($\text{Area}_{\text{planet}}$) to the star's cross-sectional area ($\text{Area}_{\text{star}}$):
+
+$$\Delta F \propto \frac{\text{Area}_{\text{planet}}}{\text{Area}_{\text{star}}}$$
+
+Since the planet is much smaller than the star, the decrease in flux is typically very small (often less than 1%), but it is measurable using highly sensitive photometers.
+
+***
+*No external source URL was retrieved for this explanation.*","The exoplanet transit method is a discovery technique that relies on a planetary system being aligned such that a planet passes between its host star and the observer (Earth). A transit occurs when the planet passes in front of its star, periodically blocking some of the starlight [Source 2].
+
+Stellar flux decreases during a transit because the planet passing in front of the star dims its light [Source 1]. This blocking of starlight causes a dip in the star's brightness, which is observed in light curves [Source 1, Source 2].
+
+Citations:
+*   https://science.nasa.gov/exoplanets/whats-a-transit/
+*   https://exoplanetarchive.ipac.caltech.edu/docs/transit.html","The exoplanet transit method is a technique used to detect exoplanets by observing the slight dimming of a host star's light.
+
+**How it works:**
+The method relies on the alignment of a planetary system such that the planet passes directly between its host star and the observer (Earth). This event is called a transit.
+
+**Why stellar flux decreases:**
+During a transit, the planet blocks a small fraction of the star's light as it passes in front of it. This blockage causes a measurable, periodic dip in the star's observed brightness, which is recorded in a light curve. The depth of this dip is directly related to the ratio of the planet's area to the star's area.
+
+***
+
+**Sources:**
+*   [https://exoplanetarchive.ipac.caltech.edu/docs/transit.html](https://exoplanetarchive.ipac.caltech.edu/docs/transit.html)
+*   [https://science.nasa.gov/exoplanets/whats-a-transit/](https://science.nasa.gov/exoplanets/whats-a-transit/)",,,search_nasa_documentation,2,2,2,,,
+doc_radius,How can a transit light curve constrain a planet's size?,"For a small, dark planet and a simple transit, fractional depth is approximately (planet radius / star radius)^2; estimating absolute planet radius also requires stellar radius.",https://science.nasa.gov/exoplanets/how-we-find-and-characterize/,"A transit light curve constrains a planet's size by measuring the **transit depth**.
+
+The transit depth ($\Delta F$) is the fractional decrease in the star's brightness as the planet passes in front of it. This depth is directly proportional to the ratio of the planet's cross-sectional area to the star's cross-sectional area:
+
+$$\Delta F \propto \left(\frac{R_p}{R_s}\right)^2$$
+
+Where $R_p$ is the planet's radius and $R_s$ is the star's radius.
+
+By accurately measuring the transit depth ($\Delta F$) and knowing the radius of the host star ($R_s$)—which can be determined through stellar modeling or other observations—the planet's radius ($R_p$) can be calculated.
+
+***
+*No source URL was retrieved.*","A transit occurs when a planet passes in front of its star, causing the star's light to slightly dim, which is observed as a dip in brightness in the light curve (Source 2). For transiting planets, the available parameters typically include the planet's radius (Source 3).
+
+Source 2: https://science.nasa.gov/exoplanets/whats-a-transit/
+Source 3: https://exoplanetarchive.ipac.caltech.edu/docs/transit.html","A transit light curve constrains a planet's size by measuring the **transit depth**—the fractional dip in the star's brightness when the planet passes in front of it.
+
+The depth of this dip is directly proportional to the ratio of the planet's cross-sectional area to the star's cross-sectional area. Mathematically, the transit depth ($\delta$) is given by:
+
+$$\delta \approx \left(\frac{R_p}{R_s}\right)^2$$
+
+Where $R_p$ is the planet's radius and $R_s$ is the star's radius.
+
+By measuring the transit depth ($\delta$) from the light curve and knowing the star's radius ($R_s$), the planet's radius ($R_p$) can be calculated.
+
+*   **Source:** [https://exoplanetarchive.ipac.caltech.edu/docs/transit.html](https://exoplanetarchive.ipac.caltech.edu/docs/transit.html) (This documentation notes that for transiting planets, properties typically include the radius of the planet and the radius of the star.)",,,search_nasa_documentation,2,1,2,,,
+doc_radial_velocity,How does the radial-velocity method reveal an exoplanet?,"A planet gravitationally induces a stellar wobble along the line of sight, measurable through periodic Doppler shifts of stellar spectral lines.",https://science.nasa.gov/exoplanets/how-we-find-and-characterize/,"The radial-velocity method (also known as the Doppler spectroscopy method) detects exoplanets by observing the subtle gravitational influence of an orbiting planet on its host star.
+
+**Mechanism:**
+
+1.  **Stellar Wobble:** A planet does not orbit a stationary star; instead, both the star and the planet orbit a common center of mass (the barycenter). The planet's gravity causes the star to ""wobble"" or move slightly back and forth.
+2.  **Doppler Shift:** This stellar movement toward and away from Earth causes a periodic shift in the star's light, which is measured using the Doppler effect.
+    *   When the star moves toward Earth, its light is **blueshifted** (shifted to shorter wavelengths).
+    *   When the star moves away from Earth, its light is **redshifted** (shifted to longer wavelengths).
+3.  **Detection:** By measuring the periodic variation in the star's radial velocity (the speed along the line of sight), astronomers can infer the presence of an unseen companion. The amplitude of the velocity change is directly related to the mass of the planet and the orbital period.
+
+***
+
+*No source URL was retrieved.*","The radial-velocity detection method reveals an exoplanet by measuring the wobble in a star's movement, which is caused by the gravitational tugs from an orbiting planet. This method allows scientists to calculate the planet's mass and can help rule out other objects, such as companion stars (https://science.nasa.gov/universe/exoplanets/how-do-you-find-and-confirm-a-planet-10-things-about-the-search-for-exoplanets/).","The radial-velocity method detects an exoplanet by observing the subtle ""wobble"" of a star. A planet's gravitational pull causes the star to move slightly toward and away from Earth. Scientists measure these tiny shifts in the star's light spectrum (the Doppler shift), which reveals the star's velocity changes. This wobble allows researchers to confirm the presence of a planet and, crucially, calculate the planet's mass.
+
+**Source:** [https://science.nasa.gov/universe/exoplanets/how-do-you-find-and-confirm-a-planet-10-things-about-the-search-for-exoplanets/](https://science.nasa.gov/universe/exoplanets/how-do-you-find-and-confirm-a-planet-10-things-about-the-search-for-exoplanets/)",,,search_nasa_documentation,2,1,2,,,
+doc_super_earth,What is a super-Earth and does the term mean it must be habitable?,A super-Earth is a size/mass category for planets larger than Earth but smaller than Neptune; the label does not imply Earth-like conditions or habitability.,https://science.nasa.gov/exoplanets/planet-types/,"A super-Earth is a class of exoplanet defined by its mass and size, being significantly larger than Earth but smaller than the gas giants (like Neptune or Uranus). Scientifically, they are typically characterized as having a mass between 1 and 10 times that of Earth ($M_{\oplus}$). Depending on their composition and density, they can be rocky, volatile, or possess dense, thick atmospheres.
+
+**No, the term ""super-Earth"" does not mean the planet must be habitable.**
+
+The term is purely descriptive of the planet's physical characteristics (mass and radius). Habitability is a complex condition that requires specific environmental factors, such as the presence of liquid water, a stable atmosphere, and appropriate stellar flux. Many super-Earths are too hot, too cold, or possess atmospheric compositions that preclude life as we know it.","A Super-Earth is typically a terrestrial planet that is more massive than Earth but lighter than Neptune, and may or may not have atmospheres (Source 1). The term does not mean the planet must be habitable; further investigation is required to determine if a Super-Earth possesses atmospheres, oceans, or other signs of habitability (Source 1).
+
+Source: https://science.nasa.gov/exoplanets/planet-types/","A super-Earth is a type of exoplanet that is more massive than Earth but lighter than Neptune. They are typically terrestrial planets, meaning they are composed of rock, silicate, water, or carbon, and may or may not possess atmospheres.
+
+The term **does not** mean the planet must be habitable. Habitability is not determined by size alone; further investigation is required to determine if a super-Earth possesses atmospheres, oceans, or other signs of habitability.
+
+Source: https://science.nasa.gov/exoplanets/planet-types/",,,search_nasa_documentation,2,2,2,,,
+doc_exoplanet,"What is an exoplanet, and how is it different from a planet in our Solar System?","An exoplanet is a planet outside our Solar System, typically orbiting another star; Solar System planets orbit the Sun.",https://science.nasa.gov/exoplanets/what-is-an-exoplanet/,"An **exoplanet** (or extrasolar planet) is any planet that orbits a star outside of our own Solar System. The term literally means ""outside the solar system planet.""
+
+***
+
+### Differences from Solar System Planets
+
+While both exoplanets and planets in our Solar System share the fundamental characteristic of orbiting a star, the differences lie primarily in their diversity, formation environment, and the methods used to study them.
+
+| Feature | Exoplanet | Solar System Planet |
+| :--- | :--- | :--- |
+| **Origin/Environment** | Formed around diverse host stars (different types, ages, and metallicities). | Formed within the specific protoplanetary disk of the Sun. |
+| **Composition/Type** | Exhibit extreme diversity, including ""Hot Jupiters"" (gas giants orbiting extremely close to their star), ""Super-Earths"" (larger than Earth but smaller than Neptune), and rocky planets. | Our system features a relatively defined set of terrestrial (rocky) and gas giants. |
+| **Orbital Dynamics** | Can have highly eccentric (non-circular) orbits or orbit extremely close to their star (sometimes within the star's habitable zone). | Orbits are generally more stable and less eccentric (e.g., Earth's orbit is nearly circular). |
+| **Detection** | Are almost always detected indirectly using methods like the **transit method** (measuring the dip in starlight as the planet passes in front of the star) or the **radial velocity method** (measuring the star's wobble). | Are observed directly or through established orbital mechanics. |
+
+In summary, the key difference is that exoplanets represent a vast, diverse population of worlds whose characteristics—from size and composition to orbital distance—are far more varied than the relatively homogeneous set of planets found within our own Solar System.
+
+***
+*No source URL was retrieved for this answer.*","Exoplanets are defined as planets outside our solar system, or worlds that orbit other stars.
+
+They differ from planets in our Solar System by exhibiting a wide variety of characteristics, including:
+*   **Size and Type:** They range from gas giants larger than Jupiter to small, rocky planets similar in size to Earth or Mars.
+*   **Orbital Dynamics:** They can orbit their stars very tightly, resulting in a ""year"" lasting only a few days, or they can orbit two suns at once.
+*   **Existence:** Some exoplanets are classified as ""sunless rogues,"" wandering solo through the galaxy in permanent darkness.
+
+Source: https://science.nasa.gov/exoplanets/what-is-an-exoplanet/","An exoplanet is defined as a planet that orbits a star outside of our own Solar System.
+
+The primary difference between exoplanets and planets in our Solar System lies in the vast diversity of their characteristics, which often include extreme conditions and orbital dynamics not seen in our local system.
+
+**Key differences include:**
+
+*   **Size and Composition:** Exoplanets range dramatically in size, from small, rocky worlds similar to Earth or Mars, to massive gas giants larger than Jupiter.
+*   **Orbital Dynamics:** They can orbit their host stars extremely closely (resulting in very short ""years""), or in some cases, orbit two stars simultaneously. Some are even ""sunless rogues,"" meaning they wander through space without orbiting any star.
+*   **Environmental Extremes:** Due to their varied orbits and stellar environments, exoplanets can be incredibly hot (hot enough to boil metal) or locked in deep freeze.
+
+For more detailed information on the types of exoplanets, you can consult NASA's resources: [https://science.nasa.gov/exoplanets/planet-types/](https://science.nasa.gov/exoplanets/planet-types/)",,,search_nasa_documentation,2,2,2,,,
