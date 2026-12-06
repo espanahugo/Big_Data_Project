@@ -1,5 +1,6 @@
 # ExoLab AI — install using Python 3.11 in a clean virtual/Conda environment.
 # Versions are constrained by major release family, not a fully locked environment.
+# DuckDB >=2.0 is required to read storage version 69 from existing local databases.
 # For exact reproduction, record `python -m pip freeze` after testing.
 numpy>=1.26,<3
 pandas>=2.1,<3
@@ -8,7 +9,7 @@ scipy>=1.11,<2
 astropy>=6,<8
 lightkurve>=2.4,<3
 pyarrow>=14
-duckdb>=1.0,<2
+duckdb>=2.0,<3.0
 requests>=2.31,<3
 beautifulsoup4>=4.12,<5
 psutil>=5.9
