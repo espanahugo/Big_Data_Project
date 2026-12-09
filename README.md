@@ -22,11 +22,13 @@ The software can answer natural-language questions about confirmed catalog plane
 
 No Python, Git, Conda or Ollama installation is needed for this option. If the repository is private, sign in to a GitHub account that has been granted access.
 
-### Option B — Reproduce the project locally (Windows / Conda)
+### Option B — Reproduce the project locally (Windows or macOS)
 
-The instructions below start from a computer without Python or any project dependencies. On macOS/Linux, use the corresponding installers and terminal commands. The Windows workflow uses **Anaconda Prompt / Miniconda Prompt (cmd)** consistently.
+The instructions below start from a computer without Python or any project dependencies. Follow Step 0 for your operating system, then use the common Steps 1–5. On Windows, use **Anaconda Prompt / Miniconda Prompt (cmd)**; on macOS, use **Terminal**.
 
 #### Step 0 — Install prerequisites
+
+##### Windows
 
 Install the following applications if they are not already present:
 
@@ -45,13 +47,38 @@ ollama list
 
 If `ollama list` cannot connect to the server, launch Ollama from the Start menu. Alternatively, only if no Ollama server is already running, open a separate terminal and run `ollama serve`; leave that terminal open while using ExoLab. The default local API is `http://localhost:11434`. If a command is not recognized, reopen the prompt after installation and check that the corresponding application is installed and on PATH.
 
+##### macOS (MacBook / Mac)
+
+1. **Check your Mac:** Open Apple menu → About This Mac. Note the macOS version and whether the processor is Apple Silicon (M series, `arm64`) or Intel (`x86_64`). Ollama requires macOS 14 (Sonoma) or newer. Apple Silicon supports GPU acceleration; Intel Macs run Ollama on the CPU and may be slower.
+2. **Git:** Open Terminal (Applications → Utilities → Terminal) and run `git --version`. If Git is missing, run the command below and complete Apple's command-line tools installation:
+
+   ```bash
+   xcode-select --install
+   ```
+
+3. **Miniconda:** Follow the [official Miniconda installation guide](https://www.anaconda.com/docs/getting-started/miniconda/install). Download the macOS installer for your processor from the [official installer directory](https://repo.anaconda.com/miniconda/): `MacOSX-arm64` for Apple Silicon, or `MacOSX-x86_64` for Intel (Intel installers are archived/older). Run the `.pkg` installer, or follow the guide for the shell installer. Allow Conda to initialize your shell if prompted. Close and reopen Terminal. If `conda` is not recognized, use the installer’s shell-initialization instructions (`conda init zsh` for the default macOS shell, using the installed Conda executable if needed), then restart Terminal. Python 3.11 will be installed in Step 1.
+4. **Ollama:** Download the Mac installer from [ollama.com/download/mac](https://ollama.com/download/mac). Open the downloaded disk image, move Ollama into Applications, and launch the app. Allow the application to install its command-line link if prompted. See the [official macOS guide](https://docs.ollama.com/macos). Keep Ollama running during setup and inference.
+
+Open a fresh Terminal window and check:
+
+```bash
+git --version
+conda --version
+ollama --version
+ollama list
+```
+
+If `ollama` is not recognized, reopen the app and Terminal; for an installation in Applications, the CLI can also be added to the current shell with `export PATH="/Applications/Ollama.app/Contents/Resources:$PATH"`. If the CLI cannot connect, launch Ollama from Applications, or use `ollama serve` in a separate Terminal window if a server is not already running. Do not start a second server on the same port.
+
+Once these commands succeed, continue with Steps 1–5 below in Terminal. No separate Python or Jupyter installation is necessary. The macOS instructions have been reviewed but the full pipeline has not been independently executed on a Mac; older Intel systems may have additional dependency or performance limitations.
+
 **Hardware and network:** Allow sufficient free disk space for the application, model downloads, Python packages and astronomy data. Local model inference requires adequate RAM and may be slow on CPU-only machines. A compatible GPU can accelerate inference but is not mandatory if sufficient CPU memory is available. The first setup requires internet access to download packages, models and NASA data. No paid LLM API key is required. If institutional policies prevent installing or running software, use Option A.
 
-#### Step 1 — Clone the repository and create the Python environment
+#### Step 1 — Clone the repository and create the Python environment (both platforms)
 
-Run the following in Anaconda Prompt / Miniconda Prompt:
+Run the following in Anaconda Prompt / Miniconda Prompt (Windows) or Terminal (macOS). These commands are identical on both systems:
 
-```bat
+```bash
 git clone https://github.com/espanahugo/Big_Data_Project.git
 cd Big_Data_Project
 conda create -n exolab python=3.11 -y
@@ -67,7 +94,7 @@ If the repository is private, authenticate with a GitHub account that has access
 
 With Ollama running, execute:
 
-```bat
+```bash
 ollama pull all-minilm
 ollama pull gemma4:e4b-it-q4_K_M
 ollama list
@@ -77,7 +104,7 @@ Confirm that both models appear in the list. The first is used for embeddings; t
 
 #### Step 3 — Prepare the catalog, vector index and telescope data
 
-```bat
+```bash
 python setup_exolab.py --with-kepler
 ```
 
@@ -85,7 +112,7 @@ This downloads the NASA Planetary Systems catalog, builds DuckDB, downloads scie
 
 #### Step 4 — Launch the application
 
-```bat
+```bash
 python exolab_agent.py
 ```
 
@@ -99,7 +126,7 @@ For the final example, first copy `examples/synthetic_star_2.csv` into `data/use
 
 #### Step 5 — Run the professor-facing interactive notebook
 
-```bat
+```bash
 python -m ipykernel install --user --name exolab --display-name "Python (exolab)"
 python -m jupyter notebook
 ```
@@ -108,15 +135,25 @@ Open `ExoLab_demo.ipynb` in the browser window launched by Jupyter and select **
 
 The notebook is a **short guided story for non-astronomers**: database → tool-using Gemma agent → RAG → real Kepler observations → held-out prediction → **synthetic unknown-star transit tests** → quantitative LLM and DuckDB results. It embeds previously published figures for offline review and includes executable tests. The fixed-seed synthetic positive and noise-only controls are generated by [`demo_controls.py`](demo_controls.py), while `examples/` contains three additional synthetic stars for the independent [`candidate_characterization.py`](candidate_characterization.py) pipeline. The optional second agent call can demonstrate autonomous characterization of Synthetic Star 2.
 
-Set `RUN_AGENT=False` if Ollama is unavailable; the current guided notebook enables the main live agent example by default for local demonstrations. MAST downloads remain opt-in (`DOWNLOAD_KEPLER_IF_MISSING`). Individual numerical analysis steps use existing Python modules, and all detailed experiments and benchmarks remain in versioned scripts. GitHub shows static notebook text and saved outputs without executing the model.
+Set `RUN_AGENT=False` and `RUN_RAG=False` if Ollama is unavailable; the current guided notebook enables the main live agent example by default for local demonstrations. MAST downloads remain opt-in (`DOWNLOAD_KEPLER_IF_MISSING`). Individual numerical analysis steps use existing Python modules, and all detailed experiments and benchmarks remain in versioned scripts. GitHub shows static notebook text and saved outputs without executing the model.
 
 ### Testing a synthetic star without NASA observations
 
 The committed examples require no catalog lookup for transit characterization.
 
+**Windows (Anaconda Prompt):**
+
 ```bat
 if not exist data\user_observations mkdir data\user_observations
 copy examples\synthetic_star_2.csv data\user_observations\
+python candidate_characterization.py --file synthetic_star_2.csv --stellar-radius-solar 0.78 --stellar-mass-solar 0.78
+```
+
+**macOS (Terminal):**
+
+```bash
+mkdir -p data/user_observations
+cp examples/synthetic_star_2.csv data/user_observations/
 python candidate_characterization.py --file synthetic_star_2.csv --stellar-radius-solar 0.78 --stellar-mass-solar 0.78
 ```
 
@@ -126,7 +163,7 @@ Results appear in `data/candidate_results/` (JSON and PNG). This direct Python t
 
 NASA MAST network access is required for the initial download. To download **Kepler-10 Quarter 2** (not a different quarter):
 
-```bat
+```bash
 python lightcurves.py --target Kepler-10 --mission Kepler --segment 2
 python transit_analysis.py --target Kepler-10 --mission Kepler --segment 2
 python transit_validation.py --target Kepler-10 --mission Kepler --segment 2
@@ -136,7 +173,7 @@ The downloader creates Parquet photometry and metadata in `data/lightcurves/`; B
 
 ## Reproducing the evaluations
 
-```bat
+```bash
 python benchmark_scalability.py
 python evaluate_three_way.py
 ```
@@ -199,7 +236,7 @@ The source corpus includes NASA science, NASA Exoplanet Archive documentation, a
 
 Generated `data/`, `chroma_db/` and downloaded `documents/` are ignored by Git. Small synthetic examples are versioned in `examples/`. To create an exact environment manifest for a particular validated run:
 
-```bat
+```bash
 python -m pip freeze > environment-frozen.txt
 ```
 
