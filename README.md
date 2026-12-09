@@ -7,40 +7,85 @@ ExoLab AI is a local scientific assistant combining **Gemma 4 (Ollama)**, a **La
 
 The software can answer natural-language questions about confirmed catalog planets, retrieve NASA science documentation, download selected Kepler/TESS observations, search for periodic transits, validate predictions on held-out observations, and analyze user-provided light curves from stars not present in the NASA catalog. A transit-like signal is **not** a confirmed exoplanet.
 
-> **Reviewers:** You can inspect the code and saved notebook outputs on GitHub without running a local model. To **execute** the scientific and agent demonstrations, follow the installation instructions below. The interactive notebook is a research/demo interface, not a publicly hosted service.
+## Choose how to use ExoLab AI
 
-## Quick start (Windows / Conda)
+| Option | What you need | What you can do |
+| --- | --- | --- |
+| **A — Read and inspect the project** | Web browser and access to this repository | View the guided notebook, saved outputs, figures, source code and evaluation results. No installation required. |
+| **B — Reproduce the experiments locally** | Git, Miniconda, Ollama, internet access and sufficient disk space/RAM | Rebuild the datasets and RAG index, run Gemma, analyze observations and repeat the evaluations. |
 
-Requirements: Python 3.11, internet access for initial NASA/RAG downloads, and [Ollama](https://ollama.com/) for the retrieval embeddings and local Gemma agent. The model requires sufficient local RAM/compute. Other platforms can use their equivalent terminal commands.
+### Option A — Read the project without installing anything
 
-```powershell
+1. Open the [interactive demonstration notebook](ExoLab_demo.ipynb) on GitHub and read Sections 1–7 in order. GitHub displays the saved outputs and embedded plots; it does not execute the notebook.
+2. Explore the [published results](results/) and [evaluation metrics](results/evaluation/metrics.json) for the numerical evidence.
+3. Inspect the linked Python source files and the architecture below for implementation details.
+
+No Python, Git, Conda or Ollama installation is needed for this option. If the repository is private, sign in to a GitHub account that has been granted access.
+
+### Option B — Reproduce the project locally (Windows / Conda)
+
+The instructions below start from a computer without Python or any project dependencies. On macOS/Linux, use the corresponding installers and terminal commands. The Windows workflow uses **Anaconda Prompt / Miniconda Prompt (cmd)** consistently.
+
+#### Step 0 — Install prerequisites
+
+Install the following applications if they are not already present:
+
+1. **Git:** Download [Git for Windows](https://git-scm.com/download/win) and run the installer. Keep Git available from the command line.
+2. **Miniconda:** Download the appropriate Windows installer from [Anaconda's download page](https://www.anaconda.com/download). Run the installer (a per-user installation is sufficient on a typical personal computer). Conda will install Python 3.11 in the dedicated environment in Step 1; a separate Python installation is unnecessary.
+3. **Ollama:** Open the [official Windows download page](https://ollama.com/download/windows), choose the manual download for Windows, run `OllamaSetup.exe` and complete the installation. Ollama normally starts its local server automatically. Open Ollama from the Windows Start menu if it is not running. See the [official Windows installation and requirements guide](https://docs.ollama.com/windows) for details.
+
+Close any previously opened terminals. Open **Anaconda Prompt** or **Miniconda Prompt** from the Start menu and verify:
+
+```bat
+git --version
+conda --version
+ollama --version
+ollama list
+```
+
+If `ollama list` cannot connect to the server, launch Ollama from the Start menu. Alternatively, only if no Ollama server is already running, open a separate terminal and run `ollama serve`; leave that terminal open while using ExoLab. The default local API is `http://localhost:11434`. If a command is not recognized, reopen the prompt after installation and check that the corresponding application is installed and on PATH.
+
+**Hardware and network:** Allow sufficient free disk space for the application, model downloads, Python packages and astronomy data. Local model inference requires adequate RAM and may be slow on CPU-only machines. A compatible GPU can accelerate inference but is not mandatory if sufficient CPU memory is available. The first setup requires internet access to download packages, models and NASA data. No paid LLM API key is required. If institutional policies prevent installing or running software, use Option A.
+
+#### Step 1 — Clone the repository and create the Python environment
+
+Run the following in Anaconda Prompt / Miniconda Prompt:
+
+```bat
 git clone https://github.com/espanahugo/Big_Data_Project.git
 cd Big_Data_Project
 conda create -n exolab python=3.11 -y
 conda activate exolab
+python --version
 python -m pip install -r requirements.txt
+python -m pip check
 ```
 
-Install Ollama separately and ensure its server is running. Then pull the exact configured models:
+If the repository is private, authenticate with a GitHub account that has access. Follow any Conda channel terms prompts according to your institution's policy. All subsequent commands should run from the cloned repository with the `exolab` environment active.
 
-```powershell
+#### Step 2 — Download the exact local models
+
+With Ollama running, execute:
+
+```bat
 ollama pull all-minilm
 ollama pull gemma4:e4b-it-q4_K_M
+ollama list
 ```
 
-Check the exact tags on your local Ollama installation with `ollama list`. This repo's model name is set in `exolab_agent.py`; a differently named model must be configured there.
+Confirm that both models appear in the list. The first is used for embeddings; the second is the quantized LLM used by the agent. Downloads may take time depending on the connection. The model name is configured in `exolab_agent.py`; do not substitute another tag when reproducing the reported evaluation.
 
-Prepare the data and vector index:
+#### Step 3 — Prepare the catalog, vector index and telescope data
 
-```powershell
-python setup_exolab.py
+```bat
+python setup_exolab.py --with-kepler
 ```
 
-This runs `download_catalog.py` (NASA Planetary Systems CSV), `database.py` (DuckDB) and `build_rag.py` (fetches scientific webpages, chunks them and builds Chroma) when their outputs are missing. Chroma indexing requires Ollama and `all-minilm`. If Ollama is unavailable, the setup script reports that RAG has not been built; run `python build_rag.py` after starting Ollama.
+This downloads the NASA Planetary Systems catalog, builds DuckDB, downloads scientific documentation, builds the Chroma vector index, and retrieves Kepler-10 Quarter 2 observations. Verify that setup reports successful RAG indexing; if Ollama was unavailable, start it and run `python build_rag.py`. For a smaller initial setup without telescope observations, use `python setup_exolab.py` instead.
 
-Then run the application:
+#### Step 4 — Launch the application
 
-```powershell
+```bat
 python exolab_agent.py
 ```
 
@@ -52,14 +97,14 @@ Example questions:
 
 For the final example, first copy `examples/synthetic_star_2.csv` into `data/user_observations/` (see below).
 
-### Professor-facing interactive notebook
+#### Step 5 — Run the professor-facing interactive notebook
 
-```powershell
+```bat
 python -m ipykernel install --user --name exolab --display-name "Python (exolab)"
 python -m jupyter notebook
 ```
 
-Open `ExoLab_demo.ipynb` and select **Python (exolab)**. The kernel name is illustrative; any kernel with the installed dependencies works.
+Open `ExoLab_demo.ipynb` in the browser window launched by Jupyter and select **Python (exolab)** as the kernel. Use **Kernel → Restart Kernel and Run All Cells** (or the equivalent Run All command). The kernel name is illustrative; any kernel with the installed dependencies works. Keep Ollama running. If you have not downloaded Kepler-10 in Step 3, enable `DOWNLOAD_KEPLER_IF_MISSING` in the notebook to execute the real-observation analysis rather than display its saved figure.
 
 The notebook is a **short guided story for non-astronomers**: database → tool-using Gemma agent → RAG → real Kepler observations → held-out prediction → **synthetic unknown-star transit tests** → quantitative LLM and DuckDB results. It embeds previously published figures for offline review and includes executable tests. The fixed-seed synthetic positive and noise-only controls are generated by [`demo_controls.py`](demo_controls.py), while `examples/` contains three additional synthetic stars for the independent [`candidate_characterization.py`](candidate_characterization.py) pipeline. The optional second agent call can demonstrate autonomous characterization of Synthetic Star 2.
 
@@ -69,9 +114,9 @@ Set `RUN_AGENT=False` if Ollama is unavailable; the current guided notebook enab
 
 The committed examples require no catalog lookup for transit characterization.
 
-```powershell
-New-Item -ItemType Directory -Force data/user_observations
-Copy-Item examples/synthetic_star_2.csv data/user_observations/
+```bat
+if not exist data\user_observations mkdir data\user_observations
+copy examples\synthetic_star_2.csv data\user_observations\
 python candidate_characterization.py --file synthetic_star_2.csv --stellar-radius-solar 0.78 --stellar-mass-solar 0.78
 ```
 
@@ -81,7 +126,7 @@ Results appear in `data/candidate_results/` (JSON and PNG). This direct Python t
 
 NASA MAST network access is required for the initial download. To download **Kepler-10 Quarter 2** (not a different quarter):
 
-```powershell
+```bat
 python lightcurves.py --target Kepler-10 --mission Kepler --segment 2
 python transit_analysis.py --target Kepler-10 --mission Kepler --segment 2
 python transit_validation.py --target Kepler-10 --mission Kepler --segment 2
@@ -91,7 +136,7 @@ The downloader creates Parquet photometry and metadata in `data/lightcurves/`; B
 
 ## Reproducing the evaluations
 
-```powershell
+```bat
 python benchmark_scalability.py
 python evaluate_three_way.py
 ```
@@ -154,7 +199,7 @@ The source corpus includes NASA science, NASA Exoplanet Archive documentation, a
 
 Generated `data/`, `chroma_db/` and downloaded `documents/` are ignored by Git. Small synthetic examples are versioned in `examples/`. To create an exact environment manifest for a particular validated run:
 
-```powershell
+```bat
 python -m pip freeze > environment-frozen.txt
 ```
 
